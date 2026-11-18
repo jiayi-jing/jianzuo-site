@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>简作 · 简单，够用。</title>
+<!--
+  门面型官网原型 v3 · 单文件，无外部依赖
+  首屏不套用输入框格式，改用项目自身的两个真实工具作为主体。
+  三条理念：竖向三大横幅，空心描边序号作背景、理念词作主角，左右错位形成节奏。
+  待替换处已注释标注：品牌名 / 下载链接 / 反馈邮箱 / 面包多Pay 链接。
+-->
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--card:#ffffff;--card2:#f5f7fb;--card3:#fafbfd;
+  --text:#1d2129;--text2:#4e5969;--muted:#86909c;--line:#e8e9ed;--line2:#eef0f4;
+  --title:#1f2d4d;
+  --primary:#3b6ef6;--primary-soft:#eaf0ff;--primary-line:#b8c6f5;
+  --grid:rgba(59,110,246,.07);--glow:rgba(59,110,246,.11);--glow2:rgba(59,110,246,.08);
+  --shadow:0 8px 32px rgba(16,24,40,.05);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1115;--card:#161920;--card2:#1d2129;--card3:#14171d;
+  --text:#e8eaee;--text2:#c8cedb;--muted:#8b93a1;--line:#262a33;--line2:#22262e;
+  --title:#e8eaee;
+  --primary:#6b8afd;--primary-soft:#1c2440;--primary-line:#33406b;
+  --grid:rgba(107,138,253,.06);--glow:rgba(107,138,253,.10);--glow2:rgba(107,138,253,.07);
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.7;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  transition:background-color .18s,color .18s}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.sp{flex:1}
+
+/* ---------- 导航 ---------- */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20}
+.nav-in{max-width:1180px;margin:0 auto;padding:20px 28px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:.4px}
+.brand .mark{width:26px;height:26px;border-radius:7px;background:var(--primary);display:grid;place-items:center}
+.brand .mark svg{width:16px;height:16px;display:block}
+.navlinks{display:flex;gap:22px;margin-left:6px}
+.navlinks a{font-size:13.5px;color:var(--text2)}
+.navlinks a:hover{color:var(--primary)}
+.iconbtn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--text2);cursor:pointer;display:grid;place-items:center}
+.iconbtn svg{width:16px;height:16px;display:block}
+.btn{border:none;border-radius:999px;padding:8px 18px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn.pri{background:var(--primary);color:#fff}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--card);color:var(--text2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--primary-line);color:var(--primary)}
+.btn:active{transform:scale(.98)}
+
+/* ---------- 主视觉：网格 + 光晕 + 竖幅背景板 ---------- */
+.hero{position:relative;overflow:hidden;min-height:700px;padding:120px 0 0;text-align:center;
+  background:radial-gradient(980px 460px at 50% -6%,var(--glow),transparent 72%)}
+.grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),
+                   linear-gradient(to bottom,var(--grid) 1px,transparent 1px);
+  background-size:76px 76px;
+  -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 34%,#000 20%,transparent 100%);
+  mask-image:radial-gradient(ellipse 72% 68% at 50% 34%,#000 20%,transparent 100%)}
+.hero .wrap{position:relative;z-index:3}
+.notice{font-size:12.5px;color:var(--muted);letter-spacing:.6px}
+.notice b{color:var(--primary);font-weight:600}
+.hero h1{font-size:clamp(40px,6.6vw,66px);font-weight:500;line-height:1.3;letter-spacing:.3em;
+  text-indent:.3em;color:var(--title);margin:44px 0 0;
+  text-shadow:0 0 22px var(--bg),0 0 44px var(--bg)}
+.lede{font-size:15px;color:var(--text2);margin:16px 0 0;
+  text-shadow:0 0 18px var(--bg),0 0 34px var(--bg)}
+
+/* ---------- 首屏背景板：三条理念竖幅退到标题后，融进底色 ---------- */
+.hero-stage{position:absolute;left:0;right:0;top:-96px;bottom:0;z-index:2;
+  perspective:1500px;perspective-origin:50% 40%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 88%,transparent 100%)}
+
+/* ---------- 工具区：紧接首屏 ---------- */
+.tools-sec{border-top:1px solid var(--line2);padding:56px 0 72px}
+
+/* ---------- 首屏主体：两个真实工具（不用输入框形态） ---------- */
+.tools{width:min(760px,100%);margin:52px auto 0;text-align:left}
+.tool{display:flex;align-items:center;gap:20px;padding:22px 4px;border-top:1px solid var(--line);
+  transition:padding-left .18s}
+.tool:last-child{border-bottom:1px solid var(--line)}
+.tool:hover{padding-left:14px}
+.tool .num{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 26px}
+.tool .body{flex:1;min-width:0}
+.tool .body b{display:block;font-size:18px;font-weight:600;color:var(--title)}
+.tool .body small{display:block;font-size:13px;color:var(--text2);margin-top:4px}
+.tool .get{font-size:13px;color:var(--primary);flex:0 0 auto;opacity:.85}
+.tool:hover .get{opacity:1;transform:translateX(2px)}
+.tip{font-size:12px;color:var(--muted);text-align:center;margin-top:22px}
+
+/* ---------- 三条理念：3D 垂挂竖幅（首屏背景板，鼠标停留时连续转起） ---------- */
+.carousel{position:relative;width:100%;height:100%;display:grid;place-items:center;
+  user-select:none;-webkit-user-select:none}
+/* 角度完全由 rAF 每帧写入，这里不能再挂 transition，否则会和逐帧写值打架、变成橡皮筋 */
+.ring{position:relative;width:0;height:0;transform-style:preserve-3d}
+.carousel.hovering .banner.dim{filter:saturate(.55)}
+/* 单个竖幅：作为背景板，整体压低存在感 */
+.banner{position:absolute;left:0;top:0;width:176px;height:404px;margin-left:-88px;margin-top:-212px;
+  transform-style:preserve-3d;will-change:transform,opacity;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 86%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 86%,transparent 100%)}
+/* 悬挂横杆：只留一道极淡的影，不要有实物的硬边 */
+.banner .pole{position:absolute;top:-15px;left:-12px;right:-12px;height:4px;border-radius:4px;
+  background:linear-gradient(color-mix(in srgb,var(--primary-line) 45%,transparent),
+             color-mix(in srgb,var(--primary-line) 12%,transparent))}
+.banner .pole::before,.banner .pole::after{content:"";position:absolute;top:-9px;width:1px;height:11px;
+  background:var(--primary-line);border-radius:2px;opacity:.45}
+.banner .pole::before{left:14%}.banner .pole::after{right:14%}
+/* 布面：承载悬停前移（幅度收小，避免前移后鼠标落到边缘来回触发） */
+.banner .cloth{position:absolute;inset:0;transform-origin:top center;
+  transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .5s;
+  box-shadow:0 8px 22px rgba(59,110,246,.05)}
+.banner.focus .cloth{box-shadow:0 26px 52px rgba(59,110,246,.15)}
+/* 悬停时停住摆动：否则布在边缘来回晃会让 hover 反复进出，看起来像抽搐 */
+.carousel.hovering .banner .weave{animation-play-state:paused}
+/* 连续旋转期间也不摆动：两种运动叠加会显得不干净 */
+.ring.spinning .weave{animation-play-state:paused}
+/* 布面：半透明淡蓝，不描白边，只留一层薄雾 */
+.banner .weave{position:absolute;inset:0;border-radius:0 0 6px 6px;overflow:hidden;
+  transform-origin:top center;animation:sway 6.5s ease-in-out infinite;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:14px;padding-bottom:58px;
+  background:linear-gradient(177deg,
+    color-mix(in srgb,var(--primary-soft) 62%,transparent) 0%,
+    color-mix(in srgb,var(--primary-soft) 38%,transparent) 58%,
+    color-mix(in srgb,var(--primary) 9%,transparent) 100%);
+  border:1px solid color-mix(in srgb,var(--primary-line) 26%,transparent);border-top:none}
+.banner:nth-child(2) .weave{animation-delay:-2.1s}
+.banner:nth-child(3) .weave{animation-delay:-4.3s}
+/* 深色底上把布面压到只比背景亮一点点，避免变成蓝卡片 */
+[data-theme="dark"] .banner .weave{
+  background:linear-gradient(177deg,rgba(107,138,253,.11) 0%,rgba(107,138,253,.06) 58%,rgba(107,138,253,.02) 100%);
+  border-color:rgba(107,138,253,.10)}
+[data-theme="dark"] .banner .cloth{box-shadow:0 8px 22px rgba(0,0,0,.18)}
+[data-theme="dark"] .banner .weave::before{opacity:.22}
+.banner .weave::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent 7px,
+    color-mix(in srgb,var(--primary-line) 22%,transparent) 7px,color-mix(in srgb,var(--primary-line) 22%,transparent) 8px)}
+.banner .cn{position:relative;font-size:42px;font-weight:700;color:var(--title);letter-spacing:.14em;text-indent:.14em}
+.banner .en{position:relative;font-size:10px;letter-spacing:3px;color:var(--muted)}
+@keyframes sway{0%,100%{transform:rotateZ(-.7deg)}50%{transform:rotateZ(.7deg)}}
+
+/* ---------- 页脚 ---------- */
+.support-strip{border-top:1px solid var(--line2);text-align:center;padding:52px 24px;background:var(--card3)}
+.support-strip p{font-size:13px;color:var(--text2);margin:0 0 18px}
+.amts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.amt{border:1px solid var(--line);background:var(--card);color:var(--text2);border-radius:999px;
+  padding:5px 14px;font:inherit;font-size:12.5px;cursor:pointer}
+.amt.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
+footer{border-top:1px solid var(--line);padding:58px 0 28px;background:var(--card3)}
+.foot-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:28px}
+.foot-brand .brand{margin-bottom:14px}
+.foot-brand .mini{font-size:12px;color:var(--muted);line-height:1.9}
+.foot-col h4{font-size:13px;font-weight:600;margin:0 0 14px}
+.foot-col a{display:block;font-size:12.5px;color:var(--text2);margin:9px 0}
+.foot-col a:hover{color:var(--primary)}
+.foot-bot{border-top:1px solid var(--line2);margin-top:48px;padding-top:20px;
+  display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(0,0,0,.86);color:#fff;
+  padding:9px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:88vw;text-align:center}
+.toast.show{opacity:1}
+@media(max-width:760px){
+  .navlinks{display:none}.nav-in{padding:16px 18px}
+  .hero{min-height:620px;padding:104px 0 0}
+  .hero h1{margin-top:30px}.lede{font-size:14px}
+  .hero-stage{top:18px;bottom:0;perspective:1100px}
+  .banner{width:124px;height:288px;margin-left:-62px;margin-top:-144px}
+  .banner .cn{font-size:30px}.banner .en{font-size:9px;letter-spacing:2px}
+  .tools-sec{padding:40px 0 56px}.tools{margin-top:0}
+  .tool{gap:14px;padding:18px 2px}
+  .tool .body b{font-size:16px}.tool .body small{font-size:12px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:24px}.foot-brand{grid-column:1/-1}
+}
+@media(max-width:460px){
+  .foot-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- 导航：品牌名「简作」为占位，可替换 -->
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="首页">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      简作
+    </a>
+    <div class="navlinks"><a href="#eff">理念</a><a href="#foot">关于</a><a href="#" data-mail="你的邮箱@example.com">反馈</a></div>
+    <div class="sp"></div>
+    <button class="iconbtn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a href="#tools" class="btn pri">获取工具</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="grid"></div>
+
+  <!-- 背景板：三条理念竖幅，垂在标题下方，融入底色 -->
+  <div class="hero-stage">
+    <div class="carousel" id="car">
+      <div class="ring" id="ring">
+        <article class="banner"><span class="pole"></span><div class="cloth"><div class="weave"><div class="cn">效率</div><div class="en">EFFICIENCY</div></div></div></article>
+        <article class="banner"><span class="pole"></span><div class="cloth"><div class="weave"><div class="cn">服务</div><div class="en">SERVICE</div></div></div></article>
+        <article class="banner"><span class="pole"></span><div class="cloth"><div class="weave"><div class="cn">简洁</div><div class="en">SIMPLICITY</div></div></div></article>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="notice">本地运行 · 免费 · <b>拷走就能用</b></div>
+    <h1>简单，够用。</h1>
+    <p class="lede">几个小工具，下载解压，双击打开。</p>
+  </div>
+</header>
+
+<!-- 工具区：自己的两个真实工具 -->
+<section class="tools-sec" id="tools">
+  <div class="wrap">
+    <div class="tools">
+      <!-- data-dl 换真实下载链接 -->
+      <a class="tool" href="#" data-dl="刷题助手">
+        <span class="num">01</span>
+        <span class="body"><b>刷题助手</b><small>把 PDF、图片里的题，做成能反复练的题库</small></span>
+        <span class="get">下载 ↗</span>
+      </a>
+      <a class="tool" href="#" data-dl="英语学习">
+        <span class="num">02</span>
+        <span class="body"><b>英语学习</b><small>读文章、查生词、精读拆句，生词自动收进词本</small></span>
+        <span class="get">下载 ↗</span>
+      </a>
+    </div>
+    <p class="tip">更多工具还在做。有想要的，可以从页脚反馈。</p>
+  </div>
+</section>
+
+<section class="support-strip">
+  <p>如果它帮到了你，可以请我喝杯咖啡。<b>不捐不影响使用。</b></p>
+  <div class="amts">
+    <button class="amt on" data-amt="0.1">¥0.1</button>
+    <button class="amt" data-amt="0.3">¥0.3</button>
+    <button class="amt" data-amt="1">¥1</button>
+  </div>
+  <!-- 换真实面包多Pay 收款链接 -->
+  <button class="btn pri" id="donateBtn">支持一下 · ¥0.1</button>
+</section>
+
+<footer id="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          简作
+        </a>
+        <div class="mini">几个小工具。<br>免费，本地运行。</div>
+      </div>
+      <div class="foot-col"><h4>工具</h4>
+        <a href="#" data-dl="刷题助手">刷题助手</a><a href="#" data-dl="英语学习">英语学习</a><a href="#tools">全部工具</a>
+      </div>
+      <div class="foot-col"><h4>关于</h4>
+        <a href="#eff">理念</a><a href="#top">为什么做</a><a href="#" data-mail="你的邮箱@example.com">联系我</a>
+      </div>
+      <div class="foot-col"><h4>支持</h4>
+        <a href="#" data-mail="你的邮箱@example.com">反馈建议</a><a href="#" data-dl="使用说明">使用说明</a><a href="#top">回到顶部</a>
+      </div>
+    </div>
+    <div class="foot-bot"><span>© 2026 简作</span><span>效率 · 服务 · 简洁</span><div class="sp"></div><span>本地工具，拷走就能用。</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var toast=function(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2400)};
+
+  // 主题切换
+  $('#themeBtn').onclick=function(){
+    var d=document.documentElement,dark=d.getAttribute('data-theme')==='dark';
+    d.setAttribute('data-theme',dark?'light':'dark');
+    $('#themeIcon').innerHTML=dark
+      ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>';
+  };
+
+  // 三条理念：3D 竖幅环。鼠标停留 → 连续匀速转起来；移开 → 柔和减速并停到最近的词。
+  // 全程由 requestAnimationFrame 直接推角度，不做「按格跳 + transition」，所以是连续丝滑的。
+  (function(){
+    var car=$('#car'),ring=$('#ring'); if(!car||!ring)return;
+    var banners=Array.prototype.slice.call(ring.querySelectorAll('.banner'));
+    var N=banners.length,STEP=360/N,R=window.innerWidth<760?150:300;
+
+    // 只改这三个数就能调节手感
+    var SPEED=120;       // 停留时的转速（度/秒）：一格 120° 正好 1 秒，一圈 3 秒
+    var EASE_IN=12;      // 起转的干脆程度，越大越快进入满速
+    var ACC=260;         // 离开时的刹车减速度（度/秒²），越大停得越干脆
+
+    var angle=0,vel=0,snapping=false,snapTarget=0;
+    var raf=null,running=false,last=0;
+
+    banners.forEach(function(b,i){b.style.transform='rotateY('+(i*STEP)+'deg) translateZ('+R+'px)';});
+
+    // 归一到 (-180,180]，用于判断某条布离正面多远
+    function norm(a){a=((a%360)+360)%360;return a>180?a-360:a;}
+
+    // 每帧按当前角度重算：明暗与文字透明度都随角度连续变化，没有开关式的跳变
+    function apply(a){
+      angle=a;
+      ring.style.transform='rotateY('+a+'deg)';
+      banners.forEach(function(b,i){
+        var d=Math.abs(norm(i*STEP+a));
+        b.style.opacity=(0.34+0.36*Math.max(0,1-d/100)).toFixed(3);
+        // 文字像从雾里浮出来：正面最清楚，转走就淡掉。
+        // 区间放宽到 85°（90° 以上才是背面镜像），这样快速轮转时两条之间也不会出现空档
+        var t=Math.max(0,Math.min(1,(85-d)/55));
+        b.querySelector('.cn').style.opacity=t.toFixed(3);
+        b.querySelector('.en').style.opacity=t.toFixed(3);
+      });
+    }
+
+    function frame(now){
+      var dt=Math.min(0.05,(now-last)/1000)||0.016; last=now;
+      if(snapping){
+        // 刹车：按固定减速度匀减速（v=√(2·a·剩余距离)），不会冲到最后一段才突然顿住
+        var dist=snapTarget-angle;
+        if(Math.abs(dist)<0.15){apply(snapTarget);ring.classList.remove('spinning');running=false;snapping=false;raf=null;return;}
+        var v=Math.min(Math.abs(vel),Math.sqrt(2*ACC*Math.abs(dist)));
+        if(v<1.2)v=1.2;
+        angle+=(dist>0?1:-1)*v*dt; vel=v;
+        apply(angle);
+      }else{
+        vel+=(SPEED-vel)*Math.min(1,dt*EASE_IN);
+        angle-=vel*dt;
+        apply(angle);
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    function start(){
+      if(running)return;
+      running=true;snapping=false;last=performance.now();
+      ring.classList.add('spinning');   // 转动期间暂停布面摆动，避免两种运动叠在一起显脏
+      raf=requestAnimationFrame(frame);
+    }
+    function brake(){
+      if(!running||snapping)return;
+      snapping=true;
+      // 吸附目标：默认顺向滑到下一个词（不回弹）；只有刚起转（转过不足 16%）才退回原位
+      var k=-angle/STEP, base=Math.floor(k);
+      snapTarget = (k-base<0.16 ? -base : -(base+1))*STEP;
+    }
+
+    apply(0);
+
+    car.addEventListener('mouseenter',start);
+    car.addEventListener('mouseleave',brake);
+    // 兜底：鼠标本来就在帘子区域（没经过 enter）时也能立刻生效，只做轻度节流
+    var lastMoveAt=0;
+    document.addEventListener('mousemove',function(e){
+      var t=Date.now(); if(t-lastMoveAt<80)return; lastMoveAt=t;
+      if(car.contains(e.target))start(); else brake();
+    },{passive:true});
+    // 触屏没有 hover：轻触开始转，再触一次刹车
+    car.addEventListener('touchstart',function(){if(running)brake();else start();},{passive:true});
+
+    syncDots();
+  })();
+
+  // 原型阶段的链接：接上真实地址后删掉 preventDefault 即可
+  $$('[data-dl]').forEach(function(a){a.onclick=function(e){e.preventDefault();
+    toast('原型：这里下载「'+a.getAttribute('data-dl')+'」');}});
+  $$('[data-mail]').forEach(function(a){a.onclick=function(e){e.preventDefault();toast('原型：这里打开反馈邮箱');}});
+
+  // 捐赠金额
+  var amt='0.1';
+  $$('.amt').forEach(function(b){b.onclick=function(){
+    $$('.amt').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    amt=b.getAttribute('data-amt');$('#donateBtn').textContent='支持一下 · ¥'+amt;
+  }});
+  $('#donateBtn').onclick=function(){toast('原型：这里打开面包多Pay（¥'+amt+'）');};
+})();
+</script>
+</body>
+</html>
